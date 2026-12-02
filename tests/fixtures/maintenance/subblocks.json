@@ -1,0 +1,1 @@
+{"items":[{"name":"demo-subblock","id":"1234567890123456789","physicalTopology":{"subBlock":"synthetic-hash"},"reservationSubBlockMaintenance":{"upcomingGroupMaintenance":{"maintenanceStatus":"PENDING","windowStartTime":"2026-10-29T08:15:00Z","windowEndTime":"2026-10-29T09:00:00Z"}}},{"name":"unaffected-subblock"}]}

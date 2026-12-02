@@ -34,6 +34,12 @@ python3 app.py --open
 - [Gmail 同步与监控](docs/gmail-monitoring.md)
 - [阿里云 CMS 电话告警](docs/aliyun-cms-phone.md)
 
+## Cloud TPU 计划性维护
+
+- [Cloud TPU / UMM 维护事件接入练习指南](docs/umm-maintenance-practice-guide.md)
+- [计划性维护通知权限申请表](docs/planned-maintenance-permissions.md)
+- [模拟维护事件验证记录](docs/planned-maintenance-validation.md)
+
 ## 验证
 
 ```bash
