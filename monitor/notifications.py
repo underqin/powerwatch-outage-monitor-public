@@ -1,8 +1,7 @@
 from .diagnostics import emit, facts_summary
 """Customer notice schema and optional HTTPS delivery adapter.
 
-The wire schema belongs to PowerWatch. It is not an Alibaba API contract or an
-acknowledgement that a customer has read an alert.
+PowerWatch defines the wire schema. Delivery receipts report adapter acceptance.
 """
 import base64
 import hashlib

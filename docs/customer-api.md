@@ -1,4 +1,4 @@
-# 阿里运维平台轮询告警 API
+# 客户告警轮询 API
 
 
 ## 与通知一致的六项字段（2026-10-13 更新）
@@ -23,7 +23,7 @@ PowerWatch 持续监控 Gmail、识别 P0 非计划性断电，并提供只读 A
 
 本地开发地址为 `http://127.0.0.1:8766`。管理控制台仍在 `http://127.0.0.1:8765`，客户 API 与管理接口分开监听。`127.0.0.1` 只能从运行服务的机器访问，目前没有公网地址；GCP 部署、客户网络连通性和 HTTPS 配置将在部署阶段完成。
 
-接口定义见 [OpenAPI 3.1 文件](customer-api.openapi.json)。本 API 是 PowerWatch 提供的轮询协议，不是阿里已有接口。
+PowerWatch 轮询接口的定义见 [OpenAPI 3.1 文件](customer-api.openapi.json)。
 
 ## 鉴权与启用
 

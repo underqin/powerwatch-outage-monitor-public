@@ -2,7 +2,7 @@
 
 PowerWatch 将非计划性断电邮件提取成统一的客户消息，再通过钉钉、飞书或通用 HTTPS Webhook 发送。平台规则、模型、控制台及客户通知统一只处理 **P0**；明确计划内限电、常规维护及普通邮件不形成告警，保留邮件核对记录。应用检测 P0 后自动处理，不需要人工确认。时间或 cell 缺失不会阻止通知，也不会由模型补造；没有地理信息时使用客户区域 `us-west8-a`。
 
-这份文档定义 PowerWatch 自有推送消息格式与渠道适配器。新渠道默认关闭，已保存并启用的渠道继续自动推送。供阿里客户平台主动轮询的只读协议见[客户 API 接入文档](customer-api.md)及 [OpenAPI 3.1 文件](customer-api.openapi.json)。
+这份文档定义 PowerWatch 自有推送消息格式与渠道适配器。新渠道默认关闭，已保存并启用的渠道继续自动推送。供客户平台主动轮询的只读协议见[客户 API 接入文档](customer-api.md)及 [OpenAPI 3.1 文件](customer-api.openapi.json)。
 
 ## 动态客户消息
 
@@ -93,7 +93,7 @@ Gmail 实际收取的 TEST / 测试 / 模拟断电邮件也可以识别为 P0，
 
 `power_details` 包含 `event_type`、`certainty`、`occurrence`、`start_time`、`start_window_minutes`、`end_time`、`duration_minutes`、`regions`、`zones`、`cells`、`affected_locations`、`affected_cells`、`affected_racks`、`affected_instances`、`scope_text`、`scope_extent`、`resolution_known`、`evidence`，以及 `start_time_estimated`、`end_time_estimated`、`duration_estimated`、`affected_cells_estimated`、`affected_racks_estimated`、`affected_instances_estimated`。时间 / 数量未知用 `null`，地点未知用 `[]`，范围未知用空字符串，枚举未知用 `unknown`；`evidence` 保存原文短引用。
 
-## 阿里平台轮询渠道
+## 客户平台轮询渠道
 
 本地只读 API 为 `http://127.0.0.1:8766`，通过 `python3 customer_api.py init --enable` 初始化；专用 Bearer 令牌保存在权限 `600` 的 `data/customer_api.json`，初始化后重启主应用。`GET /v1/status` 提供监控健康状态和最新游标，`GET /v1/alerts` 按游标分页拉取 P0，`GET /v1/alerts/{id}` 获取详情，`GET /v1/openapi.json` 返回接口契约。所有接口都需要 Bearer 鉴权。
 

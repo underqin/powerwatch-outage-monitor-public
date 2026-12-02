@@ -1,6 +1,6 @@
 # PowerWatch：Google TPU 断电告警
 
-PowerWatch 通过 Gmail API 监控 Google TPU 机房的 P0 非计划性断电和紧急限电通知。它使用规则和可选模型识别邮件，提取时间、影响区域和受影响资源，生成中文告警。告警可推送到钉钉、飞书或通用 Webhook，也可由阿里运维平台通过只读 API 轮询。
+PowerWatch 通过 Gmail API 监控 Google TPU 机房的 P0 非计划性断电和紧急限电通知。它使用规则和可选模型识别邮件，提取时间、影响区域和受影响资源，生成中文告警。告警可推送到钉钉、飞书或通用 Webhook，也可由客户运维平台通过只读 API 轮询。
 
 ## 快速开始
 
