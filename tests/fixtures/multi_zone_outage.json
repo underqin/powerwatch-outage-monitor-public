@@ -1,0 +1,6 @@
+{
+  "name": "synthetic_multi_zone_outage",
+  "subject": "Urgent TPU power capacity event in asia-northeast2",
+  "sender": "Synthetic Operations <operations@example.test>",
+  "body": "This example simulates an unexpected site power constraint affecting TPU infrastructure in asia-northeast2. Capacity optimized workloads in the affected TPU cells may be shed.\n\nPower event start time:\n2026-08-20 23:17 JST\n\nEstimated power event end time:\n2026-08-21 03:17 JST\n\nEstimated duration:\nApproximately 4 hours\n\nAffected locations:\n\nRegion: asia-northeast2\n\nZone: asia-northeast2-a\nAffected TPU cells: 5\nAffected racks: approximately 24 racks\nEstimated affected TPU instances: approximately 192 instances\n\nZone: asia-northeast2-b\nAffected TPU cells: 4\nAffected racks: approximately 16 racks\nEstimated affected TPU instances: approximately 128 instances\n\nTotal estimated impact:\n\nAffected TPU cells: 9\nAffected TPU racks: approximately 40 racks\nAffected TPU instances: approximately 320 instances\n\nWe are currently unable to determine the exact amount of capacity that will ultimately be shed. Workload shedding may occur progressively over the next 5-30 minutes depending on available facility power.\n\nPotential customer impact includes TPU VM shutdown and temporary suspension of TPU resource provisioning."
+}

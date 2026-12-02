@@ -1,0 +1,17 @@
+*
+!Dockerfile
+!app.py
+!customer_api.py
+!rules.json
+!monitor/
+!monitor/**
+!static/
+!static/**
+!prompts/
+!prompts/**
+!docs/
+!docs/customer-api.openapi.json
+!deploy/
+!deploy/container-health.py
+**/__pycache__/
+**/*.pyc

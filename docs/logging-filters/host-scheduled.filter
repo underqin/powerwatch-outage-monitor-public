@@ -1,0 +1,4 @@
+log_id("cloudaudit.googleapis.com/system_event")
+protoPayload.serviceName="compute.googleapis.com"
+protoPayload.methodName="compute.instances.upcomingMaintenance"
+protoPayload.metadata.type="SCHEDULED"

@@ -1,0 +1,6 @@
+{
+  "name": "synthetic_detailed_outage",
+  "subject": "Unplanned power outage affecting TPU infrastructure in europe-west3-b",
+  "sender": "Synthetic Operations <operations@example.test>",
+  "body": "We are investigating an unplanned power outage affecting TPU infrastructure in europe-west3-b.\n\nThe power interruption has already resulted in the shutdown of multiple TPU racks.\n\nIncident Details:\n\nPower outage start time:\n2026-08-18 19:24 CEST\n\nExpected power restoration time:\n2026-08-18 22:24 CEST\n\nEstimated outage duration:\nApproximately 3 hours\n\nAffected location:\nRegion: europe-west3\nZone: europe-west3-b\nAffected TPU cells: 6\nAffected racks: approximately 24 racks\nEstimated affected TPU instances: approximately 192 instances\n\nCurrent Impact:\n\nApproximately 24 TPU racks have lost facility power.\n\nThe event was not part of scheduled maintenance. TPU VMs and TPU slices may be unavailable. Multi-host training jobs may stop.\n\nEngineers are working to restore facility power. We will provide updates until power and TPU capacity have been fully restored."
+}

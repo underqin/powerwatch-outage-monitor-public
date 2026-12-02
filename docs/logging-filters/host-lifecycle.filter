@@ -1,0 +1,7 @@
+log_id("cloudaudit.googleapis.com/system_event")
+protoPayload.serviceName="compute.googleapis.com"
+(
+  protoPayload.methodName="compute.instances.upcomingMaintenance" OR
+  protoPayload.methodName="compute.instances.terminateOnHostMaintenance" OR
+  protoPayload.methodName="compute.instances.migrateOnHostMaintenance"
+)

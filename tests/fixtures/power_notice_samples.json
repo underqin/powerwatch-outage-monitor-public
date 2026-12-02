@@ -1,0 +1,51 @@
+[
+  {
+    "name": "bare_unplanned_template",
+    "subject": "Capacity update",
+    "sender": "Forwarder <customer@example.com>",
+    "priority": "P0",
+    "body": "We are actively responding to a curtailment request. It is possible all of your capacity optimized workloads in <zone(s), cell(s)> will be shed within the next 5-30 minutes. We cannot identify at this time how much capacity will be shed or an expected resolution time but will provide updates."
+  },
+  {
+    "name": "power_issue_template",
+    "subject": "Power issue",
+    "sender": "Forwarder <customer@example.com>",
+    "priority": "P0",
+    "body": "We are actively responding to a curtailment request. It is possible all of your capacity optimized workloads in <zone(s), cell(s)> will be shed within the next 5-30 minutes. We cannot identify at this time how much capacity will be shed or an expected resolution time but will provide updates."
+  },
+  {
+    "name": "known_locations",
+    "subject": "Fwd: Power issues",
+    "sender": "Internal <ops@example.com>",
+    "priority": "P0",
+    "body": "Please see the forwarded notice. We are actively responding to a curtailment request. It is possible all of your capacity-optimized workloads in us-central1-a and europe-west4-b, cell: c-east-01, will be shed within the next 5–30 minutes. Expected resolution time is unknown."
+  },
+  {
+    "name": "planned_explicit",
+    "subject": "Google TPU planned power curtailment",
+    "sender": "TAM <sender-2@example.test>",
+    "priority": "P0",
+    "body": "A scheduled power curtailment will affect your TPU workloads in us-central2-b. Start time: 2026-10-04T18:00:00+08:00. End time: 2026-10-04T19:30:00+08:00. The interruption duration is 90 minutes. Affected racks: 3. Affected instances: 48."
+  },
+  {
+    "name": "curtailment_without_plan",
+    "subject": "Google Cloud curtailment update",
+    "sender": "Unknown <unknown@example.com>",
+    "priority": "P0",
+    "body": "We received a curtailment request; the affected capacity and resolution are not yet known."
+  },
+  {
+    "name": "title_only",
+    "subject": "Power supply issue",
+    "sender": "Unknown <unknown@example.com>",
+    "priority": "P0",
+    "body": ""
+  },
+  {
+    "name": "tutorial_not_confirmed",
+    "subject": "Tutorial: example email template",
+    "sender": "Training <training@example.com>",
+    "priority": null,
+    "body": "We are actively responding to a curtailment request. It is possible all of your capacity optimized workloads in <zone(s), cell(s)> will be shed within the next 5-30 minutes."
+  }
+]

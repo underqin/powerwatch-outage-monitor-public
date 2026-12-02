@@ -1,0 +1,58 @@
+{
+  "schema_version": "powerwatch.customer-notice.v1",
+  "event_id": "demo-power-notice",
+  "source": "gmail",
+  "subject": "Google power issue",
+  "priority": "P0",
+  "category": "疑似停电",
+  "status": "new",
+  "needs_review": true,
+  "received_at": "2026-10-04T10:00:00+08:00",
+  "detected_at": "2026-10-04T02:00:05+00:00",
+  "planning": "unplanned",
+  "power_details": {
+    "event_type": "unplanned_curtailment",
+    "certainty": "possible",
+    "start_time": null,
+    "start_window_minutes": {
+      "min": 5,
+      "max": 30
+    },
+    "end_time": null,
+    "duration_minutes": null,
+    "zones": [],
+    "cells": [],
+    "affected_racks": null,
+    "affected_instances": null,
+    "scope_text": "all capacity optimized workloads",
+    "scope_extent": "potentially_all",
+    "resolution_known": false,
+    "evidence": {
+      "start_window_minutes": "within 5 to 30 minutes",
+      "scope_text": "potentially all capacity optimized workloads"
+    }
+  },
+  "evidence": {
+    "reason": "合成演示：通知说可能在5–30分钟内发生计划外限电，资源位置与恢复时间未提供。",
+    "sender": "TAM <tam@example.test>"
+  },
+  "delivery": {
+    "customer_acknowledged": false
+  },
+  "missing_fields": [
+    "end_time",
+    "duration_minutes",
+    "zones",
+    "cells",
+    "affected_racks",
+    "affected_instances",
+    "resolution_known"
+  ],
+  "information_completeness": "partial",
+  "message": "【P0 电力通知】Google power issue\n事件：计划外限电（可能发生）\n开始窗口：原通知所述 5–30 分钟后可能开始（不是持续时长；原通知时间及 TAM 转发延迟待核实）\n恢复时间及持续时长尚未提供，等待 Google 后续更新。\n具体区域/cell 尚未提供。\n影响范围：可能影响相关范围内的全部容量优化型工作负载（尚未确认）：all capacity optimized workloads\n受影响机柜/实例数量暂无法确认。\n待人工核实：以原邮件及资源清单为准。\n依据：合成演示：通知说可能在5–30分钟内发生计划外限电，资源位置与恢复时间未提供。",
+  "notification": {
+    "kind": "initial",
+    "revision": 1,
+    "idempotency_key": "demo-power-notice:P0:v1"
+  }
+}

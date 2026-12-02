@@ -1,0 +1,811 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PowerWatch 客户告警轮询 API",
+    "version": "1.0.0",
+    "description": "客户运维平台通过只读API增量拉取P0告警，提供与通知一致的六项展示字段及兼容的UTC字段。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8766",
+      "description": "本地服务"
+    }
+  ],
+  "security": [
+    {
+      "CustomerBearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "CustomerAlerts",
+      "description": "只读状态、增量告警列表及单条详情。"
+    }
+  ],
+  "paths": {
+    "/v1/status": {
+      "get": {
+        "operationId": "getCustomerFeedStatus",
+        "tags": [
+          "CustomerAlerts"
+        ],
+        "summary": "查看监控状态和最新游标",
+        "description": "首次从此刻开始消费时，保存 latest_cursor 后以此轮询 /v1/alerts。此请求不消费告警，也不返回邮箱或内部错误细节。",
+        "responses": {
+          "200": {
+            "description": "监控状态及告警流末尾游标。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少或错误的 Bearer 令牌。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求 Host 不在允许列表。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "接口只允许 GET。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部处理错误，保持原游标并退避重试。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "API 禁用或告警流正在初始化。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "状态接口不接受查询参数。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/alerts": {
+      "get": {
+        "operationId": "listCustomerAlerts",
+        "tags": [
+          "CustomerAlerts"
+        ],
+        "summary": "按游标增量拉取告警",
+        "description": "省略 cursor 从现存告警流起点开始。按返回顺序处理，以告警 id 去重；成功持久化或处理本页后再保存 next_cursor。has_more 为 true 时继续拉取，包括 items 为空的页面。失败时保留旧游标重试。首次就绪快照不可变，不生成补充版本。",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "上次成功保存的 next_cursor 或状态接口 latest_cursor，不透明、不得解析或修改。数据库更换导致不匹配时返回 409 invalid_cursor。令牌轮换不改变游标。",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "每页最多读取的记录数。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "新增告警及下一页游标；没有新增告警时 items 为空。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数或游标格式错误。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少或错误的 Bearer 令牌。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求 Host 不在允许列表。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "接口只允许 GET。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "invalid_cursor：游标所属数据集不再可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部处理错误，保持原游标并退避重试。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "API 禁用或告警流正在初始化。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/alerts/{id}": {
+      "get": {
+        "operationId": "getCustomerAlert",
+        "tags": [
+          "CustomerAlerts"
+        ],
+        "summary": "获取单条告警详情",
+        "description": "返回与列表一致的首次就绪快照。未知、排除或不再可用的告警返回 404。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "公开告警 ID。",
+            "schema": {
+              "type": "string",
+              "pattern": "^pwa_[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "完整告警对象。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少或错误的 Bearer 令牌。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求 Host 不在允许列表。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "路径或告警不存在。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "接口只允许 GET。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部处理错误，保持原游标并退避重试。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "API 禁用或告警流正在初始化。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "详情接口不接受查询参数。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/openapi.json": {
+      "get": {
+        "operationId": "getCustomerApiDefinition",
+        "tags": [
+          "CustomerAlerts"
+        ],
+        "summary": "获取 OpenAPI 3.1 定义",
+        "description": "需要同一 Bearer 令牌及 Host 校验，不接受查询参数。返回协议和示例，不含实际告警或私有配置。",
+        "responses": {
+          "200": {
+            "description": "本服务 OpenAPI 3.1 JSON 定义。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenApiDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "文档接口不接受查询参数。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少或错误的 Bearer 令牌。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求 Host 不在允许列表。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "接口只允许 GET。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部处理错误。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "API 禁用或私有配置不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CustomerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "专用客户 API 令牌，仅通过 Authorization 请求头传递。与 Gmail OAuth、模型 API Key 及机器人密钥分开，不使用 query 参数传递。"
+      }
+    },
+    "schemas": {
+      "FeedStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "latest_cursor",
+          "status",
+          "last_success"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "powerwatch.alert-feed.v1"
+          },
+          "latest_cursor": {
+            "type": "string",
+            "description": "当前告警流末尾的游标。"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "healthy",
+              "syncing",
+              "error",
+              "stale",
+              "disconnected",
+              "connecting",
+              "unknown"
+            ],
+            "description": "实际 Gmail 监控状态。"
+          },
+          "last_success": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "最近一次成功检查时间，UTC ISO 8601；尚无成功记录为 null。"
+          }
+        }
+      },
+      "AlertPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "items",
+          "next_cursor",
+          "has_more"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "powerwatch.alert-feed.v1"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "成功处理本页后持久化此游标。"
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "为 true 时继续请求，包括空 items 的页面。"
+          }
+        }
+      },
+      "StartWindow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "min",
+          "max"
+        ],
+        "properties": {
+          "min": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "AffectedLocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "zone",
+          "affected_cells",
+          "affected_cells_estimated"
+        ],
+        "properties": {
+          "zone": {
+            "type": "string"
+          },
+          "affected_cells": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "affected_cells_estimated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "id",
+          "priority",
+          "event_type",
+          "title",
+          "received_at",
+          "detected_at",
+          "start_time",
+          "end_time",
+          "duration_minutes",
+          "start_window_minutes",
+          "start_time_estimated",
+          "end_time_estimated",
+          "duration_estimated",
+          "regions",
+          "zones",
+          "cells",
+          "affected_cells",
+          "affected_cells_estimated",
+          "affected_locations",
+          "message_markdown",
+          "maintenance_start_time",
+          "expected_end_time",
+          "maintenance_duration",
+          "affected_area",
+          "affected_resources",
+          "impact_scope"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "powerwatch.alert.v1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^pwa_[0-9a-f]{32}$",
+            "description": "稳定的公开告警 ID，客户以此去重；不暴露原 Gmail 消息 ID。"
+          },
+          "priority": {
+            "type": "string",
+            "const": "P0"
+          },
+          "event_type": {
+            "type": "string",
+            "const": "tpu_unplanned_power_warning"
+          },
+          "title": {
+            "type": "string",
+            "enum": [
+              "TPU机房非计划性断电预警",
+              "TPU机房非计划性断电预警测试"
+            ],
+            "description": "新通知标题为 TPU机房非计划性断电预警；已发布历史快照保留原测试标题。"
+          },
+          "received_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "邮件收到时间，UTC ISO 8601；不代表停电开始。"
+          },
+          "detected_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "系统发现告警时间，UTC ISO 8601。"
+          },
+          "start_time": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "有原文依据的开始时间，UTC ISO 8601；未知为 null。"
+          },
+          "end_time": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "结束或预计恢复时间，UTC ISO 8601；未知为 null。"
+          },
+          "duration_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "原文提供的持续时长，单位分钟；未知为 null。"
+          },
+          "start_window_minutes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StartWindow"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "相对原通知的开始窗口，不是持续时长；不能从转发收件时间计算绝对开始时间。"
+          },
+          "start_time_estimated": {
+            "type": "boolean"
+          },
+          "end_time_estimated": {
+            "type": "boolean"
+          },
+          "duration_estimated": {
+            "type": "boolean"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "邮件识别到的 region；未知为空数组。"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "邮件识别到的 zone；没有识别到地理信息时使用 us-west8-a，已有 region 时不填冲突的 zone。"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "原文提供的 cell 标识，不是 cell 数量。"
+          },
+          "affected_cells": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "原文明示的受影响 cell 总数，不自动加总多个 zone。"
+          },
+          "affected_cells_estimated": {
+            "type": "boolean"
+          },
+          "affected_locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AffectedLocation"
+            },
+            "description": "各 zone 的 cell 数量明细；不包含机柜或实例数量。"
+          },
+          "message_markdown": {
+            "type": "string",
+            "description": "中文 Markdown，包含开始、结束/时长和范围，不包含事件状态及机柜/实例数量行。"
+          },
+          "maintenance_start_time": {
+            "type": "string",
+            "description": "维护开始时间，与通知正文一致；未注明时区不补时区。"
+          },
+          "expected_end_time": {
+            "type": "string",
+            "description": "预计结束时间，与通知正文一致。"
+          },
+          "maintenance_duration": {
+            "type": "string",
+            "description": "维护总时长，例如预计4小时。"
+          },
+          "affected_area": {
+            "type": "string",
+            "description": "影响区域，例如us-west8-a。"
+          },
+          "affected_resources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "受影响资源列表。"
+          },
+          "impact_scope": {
+            "type": "string",
+            "description": "影响范围，例如30 x TPU subblock；缺失为尚未提供。"
+          }
+        },
+        "examples": [
+          {
+            "schema_version": "powerwatch.alert.v1",
+            "id": "pwa_ee91491b01fc0470c8507650806acc81",
+            "priority": "P0",
+            "event_type": "tpu_unplanned_power_warning",
+            "title": "TPU机房非计划性断电预警",
+            "received_at": "2026-10-13T03:00:00Z",
+            "detected_at": "2026-10-13T03:00:15Z",
+            "start_time": null,
+            "end_time": null,
+            "duration_minutes": null,
+            "start_window_minutes": {
+              "min": 5,
+              "max": 30
+            },
+            "start_time_estimated": false,
+            "end_time_estimated": false,
+            "duration_estimated": false,
+            "regions": [],
+            "zones": [
+              "us-west8-a"
+            ],
+            "cells": [],
+            "affected_cells": null,
+            "affected_cells_estimated": false,
+            "affected_locations": [],
+            "message_markdown": "### TPU机房非计划性断电预警\n\n**维护开始时间：** 原通知发出后的 5–30 分钟内可能开始（以 Google 原通知时间为准；开始窗口，非持续时长）\n\n**预计结束时间：** 尚未提供，等待后续更新\n\n**维护总时长：** 尚未提供\n\n**影响区域：** us-west8-a\n\n**受影响资源：**\n\n- 可能影响相关范围内的全部容量优化型工作负载"
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "机器可读错误，例如 unauthorized、invalid_host、invalid_query、invalid_limit、invalid_cursor、alert_not_found、not_found、method_not_allowed、disabled、stream_initializing、configuration_error、internal_error。"
+              },
+              "message": {
+                "type": "string",
+                "description": "固定错误说明，不包含私有邮件或认证信息。"
+              }
+            }
+          }
+        },
+        "examples": [
+          {
+            "error": {
+              "code": "unauthorized",
+              "message": "API authentication required"
+            }
+          }
+        ]
+      },
+      "OpenApiDocument": {
+        "type": "object",
+        "required": [
+          "openapi",
+          "info",
+          "paths"
+        ],
+        "properties": {
+          "openapi": {
+            "type": "string",
+            "const": "3.1.0"
+          },
+          "info": {
+            "type": "object"
+          },
+          "paths": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true,
+        "description": "完整 OpenAPI 定义；其他合法 OpenAPI 顶层字段也会返回。"
+      }
+    }
+  }
+}

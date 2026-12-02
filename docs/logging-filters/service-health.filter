@@ -1,0 +1,3 @@
+log_id("servicehealth.googleapis.com/activity")
+jsonPayload."@type"="type.googleapis.com/google.cloud.servicehealth.logging.v1.EventLog"
+jsonPayload.category="INCIDENT"

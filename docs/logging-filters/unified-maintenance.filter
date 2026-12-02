@@ -1,0 +1,3 @@
+log_id("maintenance.googleapis.com/maintenance_events")
+jsonPayload."@type"="type.googleapis.com/google.cloud.maintenance.logging.v1beta.ResourceMaintenanceLog"
+jsonPayload.resource.type="compute.googleapis.com/Instance"

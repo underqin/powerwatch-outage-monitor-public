@@ -1,0 +1,19 @@
+[Unit]
+Description=PowerWatch Docker Gmail monitor
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/powerwatch
+EnvironmentFile=-/etc/powerwatch/powerwatch.env
+ExecStartPre=-/usr/bin/docker rm -f powerwatch
+ExecStart=/usr/bin/docker run --env POWERWATCH_MAILBOX --name powerwatch --network host --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,noexec,nosuid,size=64m --mount type=bind,src=/opt/powerwatch/data,dst=/data --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 --stop-timeout 45 powerwatch:current
+ExecStop=/usr/bin/docker stop --time 45 powerwatch
+Restart=always
+RestartSec=5
+TimeoutStopSec=55
+
+[Install]
+WantedBy=multi-user.target

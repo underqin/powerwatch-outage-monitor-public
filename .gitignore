@@ -1,0 +1,14 @@
+data/
+credentials.json
+token.json
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.idea/
+.codex/
+.agents/
+.env
+.env.*
+output/
+oauth-test-approval.png

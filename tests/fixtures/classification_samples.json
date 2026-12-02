@@ -1,0 +1,6 @@
+[
+  {"name":"P0 突发机房供电中断","priority":"P0","subject":"紧急：Google Cloud TPU 机房供电中断","sender":"TAM <sender-2@example.test>","body":"台风造成 Google 机房供电故障，Cloud TPU 资源将在 20 分钟后断开电源。请立即保存训练进度。"},
+  {"name":"P0 电力相关限电","priority":"P0","subject":"Google Cloud TPU planned power curtailment","sender":"TAM <sender-2@example.test>","body":"A scheduled Google data center power curtailment will affect your TPU workloads in five days. Please prepare for the power interruption during the planned window."},
+  {"name":"不告警：TPU 物理维护","priority":null,"subject":"Google Cloud TPU scheduled maintenance","sender":"TAM <sender-2@example.test>","body":"Routine hardware maintenance and physical host replacement are scheduled for your Cloud TPU resources next week."},
+  {"name":"普通标题中仍有真实供电告警","priority":"P0","subject":"[Action Required] Enable API","sender":"TAM <sender-2@example.test>","body":"Additional urgent notification: the Google data center has an emergency power outage due to flooding. TPU resources will be shut down in 20 minutes. Save checkpoints now."}
+]

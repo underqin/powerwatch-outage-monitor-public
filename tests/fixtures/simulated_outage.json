@@ -1,0 +1,5 @@
+{
+  "subject": "[TEST][P0] Urgent Power Event - Large Scale TPU Capacity Impact",
+  "body": "Dear Customer,\n\nThis is a test notification for a simulated TPU power capacity event in\nasia-northeast1-b.\n\nA temporary facility power constraint may require workload shedding in one\nTPU cell.\n\nIncident Details:\n\nStart time:\n2026-10-04 22:05 JST\n\nEstimated end time:\n2026-10-04 23:05 JST\n\nEstimated duration:\nApproximately 1 hour\n\nAffected location:\nZone: asia-northeast1-b\nAffected TPU cells: 1\nAffected racks: approximately 4 racks\nEstimated affected TPU instances: approximately 32 instances\n\nAffected workloads may experience temporary interruption or TPU VM shutdown\nduring the event.\n\nWorkload shedding may begin within the next 5-30 minutes.\n\nWe will provide an update when the event is resolved.\n\nThis is a simulated test notification only.\n\nRegards,\nCloud Infrastructure Operations",
+  "sender": "Synthetic test <tester@example.test>"
+}
